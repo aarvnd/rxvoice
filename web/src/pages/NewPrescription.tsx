@@ -1,0 +1,473 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { toast } from 'sonner';
+import { AlertTriangle, Check, CircleSlash, Copy, FileText, Keyboard, MicOff, Printer, RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { api, emptyPrescription, prescriptionToText, SAMPLE_EN, SAMPLE_HI, type Health, type Prescription, type Settings, type Warning } from '@/lib/api';
+import { useSpeech } from '@/hooks/useSpeech';
+import { useAudioLevel } from '@/hooks/useAudioLevel';
+import { useTts } from '@/hooks/useTts';
+import { MicOrb, TranscriptReveal, Waveform } from '@/components/MicOrb';
+import { RxCard } from '@/components/RxCard';
+import { Button } from '@/components/ui/button';
+import { Badge, Card, Kbd, Textarea } from '@/components/ui/primitives';
+import { Dialog, DialogContent, Tabs, TabsList, TabsTrigger, Tip } from '@/components/ui/overlays';
+import { cn } from '@/lib/utils';
+
+export interface Draft {
+  transcript: string;
+  rx: Prescription;
+  warnings: Warning[];
+  saved: Prescription | null;
+}
+
+export const emptyDraft = (): Draft => ({ transcript: '', rx: emptyPrescription(), warnings: [], saved: null });
+
+/** "last prescription for Ramesh" / "Ramesh ko pichhli baar kya diya tha" -> patient name ('' = just open history). */
+function historyCommand(text: string): string | null {
+  const t = text.trim().replace(/[.?!।]+$/g, '');
+  let m = t.match(/^(?:show |open )?(?:the )?last (?:prescription|visit)(?: (?:for|of) (.+))?$/i);
+  if (m) return (m[1] || '').trim();
+  m = t.match(/^(?:(.+?) (?:ko|ka|ki|ke liye) )?pich+h?a?li ba+r(?: kya di?ya tha)?$/i);
+  if (m) return (m[1] || '').trim();
+  return null;
+}
+
+export function NewPrescription({
+  draft,
+  setDraft,
+  health,
+  settings,
+  onPrint,
+  onLastVisit,
+  onSaved,
+}: {
+  draft: Draft;
+  setDraft: (updater: (d: Draft) => Draft) => void;
+  health: Health | null;
+  settings: Settings | null;
+  onPrint: (rx: Prescription) => void;
+  onLastVisit: (name: string) => void;
+  onSaved: () => void;
+}) {
+  const [lang, setLang] = useState<'en' | 'hi'>('en');
+  const [parsing, setParsing] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [checked, setChecked] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [spoken, setSpoken] = useState<string[] | null>(null);
+  const parseSeq = useRef(0);
+  const tts = useTts();
+
+  const { transcript, rx, warnings, saved } = draft;
+
+  const appendFinal = useCallback(
+    (text: string) => {
+      if (!text) return;
+      const cmd = historyCommand(text);
+      if (cmd !== null) {
+        onLastVisit(cmd);
+        return;
+      }
+      setDraft((d) => ({ ...d, transcript: (d.transcript ? d.transcript + ' ' : '') + text, saved: null }));
+    },
+    [onLastVisit, setDraft],
+  );
+
+  const speech = useSpeech(lang === 'hi' ? 'hi-IN' : 'en-IN', appendFinal);
+  const audio = useAudioLevel(speech.listening);
+
+  // Parse the dictation on the server shortly after it changes.
+  const lastParsed = useRef('');
+  useEffect(() => {
+    const text = transcript.trim();
+    if (text === lastParsed.current) return;
+    if (!text) {
+      lastParsed.current = '';
+      return;
+    }
+    const seq = ++parseSeq.current;
+    const timer = setTimeout(async () => {
+      setParsing(true);
+      try {
+        const res = await api.parse(text, lang);
+        if (seq !== parseSeq.current) return;
+        lastParsed.current = text;
+        setDraft((d) => ({ ...d, rx: { ...res.prescription, lang, transcript: text }, warnings: res.warnings || [] }));
+      } catch (e) {
+        if (seq === parseSeq.current) toast.error((e as Error).message);
+      } finally {
+        if (seq === parseSeq.current) setParsing(false);
+      }
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [transcript, lang, setDraft]);
+
+  const toggleMic = useCallback(() => {
+    if (speech.listening) speech.stop();
+    else speech.start();
+  }, [speech]);
+
+  // Space starts/stops dictation when no field is focused.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.repeat) return;
+      const el = document.activeElement as HTMLElement | null;
+      const tag = el?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'SELECT' || el?.isContentEditable) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      e.preventDefault();
+      toggleMic();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [toggleMic]);
+
+  const useSample = () => {
+    speech.stop();
+    const sample = lang === 'hi' ? SAMPLE_HI : SAMPLE_EN;
+    setDraft((d) => ({ ...d, transcript: sample, saved: null }));
+    toast.success('Sample dictation loaded');
+  };
+
+  const reset = () => {
+    speech.stop();
+    tts.stop();
+    lastParsed.current = '';
+    parseSeq.current++;
+    setSpoken(null);
+    setDraft(() => emptyDraft());
+  };
+
+  const unclear = rx.medicines.filter((m) => m.unclear).length;
+  const hasContent = rx.medicines.length > 0 || !!rx.patient.name;
+  const blockers: string[] = [];
+  if (!rx.patient.name.trim()) blockers.push('Add the patient name.');
+  if (rx.medicines.filter((m) => m.name.trim()).length === 0) blockers.push('Add at least one medicine.');
+  if (unclear > 0) blockers.push(`Check ${unclear} unclear ${unclear === 1 ? 'medicine' : 'medicines'}: correct the name or mark it as checked.`);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const res = await api.save({
+        ...rx,
+        medicines: rx.medicines.filter((m) => m.name.trim()),
+        lang,
+        transcript,
+        doctor: settings?.doctorName,
+        clinic: settings?.clinicName,
+      });
+      setDraft((d) => ({ ...d, saved: res, rx: res }));
+      setConfirmOpen(false);
+      setChecked(false);
+      toast.success(`Saved for ${res.patient.name}`, { description: 'The prescription is now in history.' });
+      onSaved();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const readAloud = async () => {
+    if (tts.speaking) {
+      tts.stop();
+      return;
+    }
+    if (!tts.supported) {
+      toast.error('This browser cannot read aloud. Use Chrome or Edge.');
+      return;
+    }
+    try {
+      const res = await api.instructions(rx, 'hi');
+      setSpoken(res.lines?.length ? res.lines : [res.text]);
+      const out = tts.speak(res.lines?.length ? res.lines : [res.text], 'hi');
+      if (!out.hasVoice) toast.message('No Hindi voice found on this device', { description: 'Using the default voice. The Hindi text is shown on screen.' });
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  const share = async () => {
+    try {
+      await navigator.clipboard.writeText(prescriptionToText(rx, settings));
+      toast.success('Prescription copied as text');
+    } catch {
+      toast.error('Could not copy. Clipboard access was blocked.');
+    }
+  };
+
+  const speechMessage =
+    speech.error === 'unsupported'
+      ? 'This browser does not support voice input. Open RxVoice in Chrome or Edge, or type the dictation below.'
+      : speech.error === 'denied'
+        ? 'Microphone permission was denied. Allow the microphone in the address bar, or type the dictation below.'
+        : speech.error === 'no-mic'
+          ? 'No microphone was found. Connect one, or type the dictation below.'
+          : speech.error === 'network'
+            ? 'Voice recognition needs an internet connection in this browser. You can type the dictation below.'
+            : speech.error === 'other'
+              ? 'Voice input stopped unexpectedly. Try again, or type the dictation below.'
+              : null;
+
+  return (
+    <div className="pb-28">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">New prescription</h1>
+          <p className="mt-1 text-sm text-soft">Speak while you examine. Review, confirm, then print or read it to the patient.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          {health && !health.aiKeySet && (
+            <Tip label="Optional. Set ANTHROPIC_API_KEY to add AI parsing. Everything works without it.">
+              <span>
+                <Badge variant="outline">
+                  <CircleSlash /> AI key not set, using built-in parser
+                </Badge>
+              </span>
+            </Tip>
+          )}
+          {health?.aiKeySet && (
+            <Badge variant="accent">
+              <Sparkles /> AI parsing on
+            </Badge>
+          )}
+          {hasContent && (
+            <Button size="sm" variant="ghost" onClick={reset}>
+              <RotateCcw /> Start over
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        {/* Left: dictation */}
+        <Card className="flex flex-col items-center p-6">
+          <Tabs value={lang} onValueChange={(v) => { speech.stop(); setLang(v as 'en' | 'hi'); }}>
+            <TabsList aria-label="Dictation language">
+              <TabsTrigger value="en">English</TabsTrigger>
+              <TabsTrigger value="hi" className="font-hindi">हिन्दी</TabsTrigger>
+            </TabsList>
+          </Tabs>
+
+          <MicOrb listening={speech.listening} level={audio.level} disabled={!speech.supported} onToggle={toggleMic} />
+
+          <p className="text-[15px] font-semibold tracking-tight">
+            {speech.listening ? 'Listening. Tap to stop.' : 'Tap and speak prescription'}
+          </p>
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-soft">
+            <Keyboard className="size-3.5" /> Press <Kbd>Space</Kbd> to start or stop
+          </p>
+
+          <div className="mt-5 w-full">
+            <Waveform bars={audio.bars} active={speech.listening} />
+          </div>
+
+          <AnimatePresence>
+            {speechMessage && (
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                role="alert"
+                className="mt-4 flex w-full items-start gap-2 rounded-lg bg-warn-soft px-3 py-2.5 text-[13px] text-warn"
+              >
+                <MicOff className="mt-0.5 size-4 shrink-0" /> {speechMessage}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <div className="mt-5 w-full">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="label">Live transcript</span>
+              <button
+                type="button"
+                onClick={() => setTyping((v) => !v)}
+                className="text-xs font-medium text-accent hover:underline"
+              >
+                {typing ? 'Done typing' : 'Type or paste instead'}
+              </button>
+            </div>
+            {typing ? (
+              <Textarea
+                rows={6}
+                autoFocus
+                value={transcript}
+                onChange={(e) => setDraft((d) => ({ ...d, transcript: e.target.value, saved: null }))}
+                placeholder="Patient Ramesh Kumar, age 45, fever. Paracetamol 650 one tablet three times a day after food for 5 days."
+              />
+            ) : (
+              <div
+                className={cn(
+                  'scroll-thin min-h-[132px] max-h-56 w-full overflow-y-auto rounded-lg border border-line bg-bg/60 px-4 py-3',
+                  lang === 'hi' && 'font-hindi',
+                )}
+                aria-live="polite"
+              >
+                {transcript || speech.interim ? (
+                  <TranscriptReveal text={transcript} interim={speech.interim} />
+                ) : (
+                  <p className="text-sm leading-6 text-soft">
+                    Your words appear here. Say the patient, the complaint, then each medicine with dose, frequency and days.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="mt-4 flex w-full flex-wrap items-center gap-2">
+            <Button variant="subtle" size="sm" onClick={useSample}>
+              <FileText /> Use sample dictation
+            </Button>
+            <span className="text-xs text-soft">No microphone needed.</span>
+          </div>
+          <p className="mt-4 w-full border-t border-line pt-3 text-xs leading-relaxed text-soft">
+            Say <span className="font-medium text-ink">"last prescription for Ramesh"</span> or{' '}
+            <span className="font-medium text-ink">"Ramesh ko pichhli baar kya diya tha"</span> to open the last visit.
+          </p>
+        </Card>
+
+        {/* Right: prescription */}
+        <div className="space-y-4">
+          <RxCard
+            rx={rx}
+            warnings={warnings}
+            parsing={parsing}
+            active={speech.listening || parsing}
+            onChange={(next) => setDraft((d) => ({ ...d, rx: next, saved: null }))}
+          />
+          <AnimatePresence>
+            {spoken && (
+              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                <Card className="p-5">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="label">Read to patient</span>
+                    {tts.speaking && <Badge variant="accent">Speaking</Badge>}
+                  </div>
+                  <div className="space-y-1.5 font-hindi text-[15px] leading-7">
+                    {spoken.map((l, i) => (
+                      <p key={i}>{l}</p>
+                    ))}
+                  </div>
+                </Card>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {/* Sticky action bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:left-[var(--sidebar-w)]">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-2 px-4 py-3 sm:px-8">
+          <div className="mr-auto hidden items-center gap-2 text-[13px] text-soft md:flex">
+            {saved ? (
+              <>
+                <Check className="size-4 text-accent" /> Confirmed and saved
+              </>
+            ) : unclear > 0 ? (
+              <>
+                <AlertTriangle className="size-4 text-warn" /> {unclear} unclear, check before saving
+              </>
+            ) : (
+              'Nothing is final until the doctor confirms.'
+            )}
+          </div>
+          <Button variant="outline" onClick={share} disabled={!hasContent}>
+            <Copy /> <span className="hidden sm:inline">Share</span>
+          </Button>
+          <Button variant="outline" onClick={readAloud} disabled={rx.medicines.length === 0}>
+            {tts.speaking ? <VolumeX /> : <Volume2 />}
+            <span className="hidden sm:inline">{tts.speaking ? 'Stop reading' : 'Read to patient (Hindi)'}</span>
+            <span className="sm:hidden">{tts.speaking ? 'Stop' : 'Read'}</span>
+          </Button>
+          <Button variant="outline" onClick={() => onPrint(rx)} disabled={rx.medicines.length === 0}>
+            <Printer /> Print
+          </Button>
+          {saved ? (
+            <Button variant="primary" onClick={reset}>
+              <RotateCcw /> Next patient
+            </Button>
+          ) : (
+            <Button variant="primary" onClick={() => setConfirmOpen(true)} disabled={!hasContent}>
+              <Check /> Confirm &amp; Save
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Doctor confirmation */}
+      <Dialog open={confirmOpen} onOpenChange={(v) => { setConfirmOpen(v); if (!v) setChecked(false); }}>
+        <DialogContent title="Confirm prescription" description="Read it once. Nothing is saved until you confirm.">
+          <div className="space-y-4 p-5">
+            <div className="rounded-lg border border-line bg-bg/60 p-4">
+              <p className="text-sm font-semibold">
+                {rx.patient.name || 'Patient name missing'}
+                <span className="font-normal text-soft">
+                  {rx.patient.age ? `, ${rx.patient.age} yrs` : ''}
+                  {rx.patient.gender ? `, ${rx.patient.gender === 'M' ? 'Male' : 'Female'}` : ''}
+                </span>
+              </p>
+              {rx.complaints && <p className="mt-0.5 text-[13px] text-soft">{rx.complaints}</p>}
+              <ol className="mt-3 space-y-2">
+                {rx.medicines.map((m, i) => (
+                  <li key={i} className="flex gap-3 text-sm">
+                    <span className="font-mono text-xs text-soft">{i + 1}.</span>
+                    <span>
+                      <span className="font-medium">{m.name || 'Unnamed'}</span>{' '}
+                      <span className="font-mono text-[13px] text-soft">
+                        {[m.strength, m.dose, m.frequency, m.timing, m.duration].filter(Boolean).join(' · ')}
+                      </span>
+                      {m.unclear && (
+                        <Badge variant="warn" className="ml-2">
+                          Please check
+                        </Badge>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              {rx.followUp && <p className="mt-3 text-[13px] text-soft">Follow-up: {rx.followUp}</p>}
+            </div>
+
+            {warnings.length > 0 && (
+              <ul className="space-y-1.5">
+                {warnings.map((w, i) => (
+                  <li key={i} className={cn('rounded-lg px-3 py-2 text-[13px]', w.level === 'danger' ? 'bg-danger-soft text-danger' : 'bg-warn-soft text-warn')}>
+                    {w.message}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {blockers.length > 0 ? (
+              <ul className="space-y-1 rounded-lg bg-warn-soft px-3 py-2.5 text-[13px] text-warn">
+                {blockers.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            ) : (
+              <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line p-3 text-sm">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-4 accent-[rgb(var(--accent))]"
+                  checked={checked}
+                  onChange={(e) => setChecked(e.target.checked)}
+                />
+                <span>I have checked every medicine, dose and duration, and I confirm this prescription.</span>
+              </label>
+            )}
+
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setConfirmOpen(false)}>
+                Keep editing
+              </Button>
+              <Button variant="primary" disabled={blockers.length > 0 || !checked || saving} onClick={save}>
+                <Check /> {saving ? 'Saving' : 'Confirm & Save'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
