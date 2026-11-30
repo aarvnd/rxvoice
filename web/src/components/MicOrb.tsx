@@ -16,7 +16,7 @@ export function MicOrb({
 }) {
   const rings = [0.9, 1.5, 2.2];
   return (
-    <div className="relative flex h-52 w-52 items-center justify-center">
+    <div className="relative my-2 flex h-56 w-56 items-center justify-center">
       {rings.map((mult, i) => (
         <motion.span
           key={i}
@@ -29,6 +29,9 @@ export function MicOrb({
           transition={{ type: 'spring', stiffness: 180, damping: 18, mass: 0.6 }}
         />
       ))}
+      {!listening && !disabled && <span aria-hidden className="breathe absolute h-36 w-36 rounded-full border border-accent/40" />}
+      <span aria-hidden className="absolute h-44 w-44 rounded-full border border-line/70" />
+      <span aria-hidden className="absolute h-[13.5rem] w-[13.5rem] rounded-full border border-line/40" />
       <motion.span
         aria-hidden
         className="absolute h-28 w-28 rounded-full bg-accent/10"
@@ -44,7 +47,7 @@ export function MicOrb({
         whileHover={{ scale: disabled ? 1 : 1.03 }}
         whileTap={{ scale: 0.96 }}
         className={cn(
-          'relative z-10 flex h-28 w-28 items-center justify-center rounded-full shadow-pop transition-colors duration-200',
+          'relative z-10 flex h-28 w-28 items-center justify-center rounded-full shadow-pop ring-8 ring-accent/10 transition-colors duration-200',
           listening ? 'bg-ink text-bg' : 'bg-accent text-accent-ink',
           disabled && 'cursor-not-allowed opacity-50',
         )}

@@ -11,6 +11,7 @@ import { RxCard } from '@/components/RxCard';
 import { Button } from '@/components/ui/button';
 import { Badge, Card, Kbd, Textarea } from '@/components/ui/primitives';
 import { Dialog, DialogContent, Tabs, TabsList, TabsTrigger, Tip } from '@/components/ui/overlays';
+import { FlowStepper, HeardChecklist, ListeningPill, Spotlight } from '@/components/Guides';
 import { cn } from '@/lib/utils';
 
 export interface Draft {
@@ -216,6 +217,9 @@ export function NewPrescription({
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">New prescription</h1>
           <p className="mt-1 text-sm text-soft">Speak while you examine. Review, confirm, then print or read it to the patient.</p>
+          <div className="mt-4">
+            <FlowStepper step={saved ? 3 : confirmOpen ? 2 : hasContent ? 1 : 0} />
+          </div>
         </div>
         <div className="flex items-center gap-2">
           {health && !health.aiKeySet && (
@@ -242,26 +246,33 @@ export function NewPrescription({
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         {/* Left: dictation */}
-        <Card className="flex min-w-0 flex-col items-center p-6">
+        <Card className="min-w-0 overflow-hidden">
+         <Spotlight className="flex flex-col items-center p-6">
+          <div className="dot-grid -mx-6 -mt-6 flex w-[calc(100%+3rem)] flex-col items-center px-6 pt-6">
+          <div className="flex w-full items-center justify-between">
+            <ListeningPill listening={speech.listening} />
           <Tabs value={lang} onValueChange={(v) => { speech.stop(); setLang(v as 'en' | 'hi'); }}>
             <TabsList aria-label="Dictation language">
               <TabsTrigger value="en">English</TabsTrigger>
               <TabsTrigger value="hi" className="font-hindi">हिन्दी</TabsTrigger>
             </TabsList>
           </Tabs>
+          </div>
 
           <MicOrb listening={speech.listening} level={audio.level} disabled={!speech.supported} onToggle={toggleMic} />
 
-          <p className="text-[15px] font-semibold tracking-tight">
+          <p className="text-lg font-semibold tracking-tight">
             {speech.listening ? 'Listening. Tap to stop.' : 'Tap and speak prescription'}
           </p>
-          <p className="mt-1 flex items-center gap-1.5 text-xs text-soft">
+          <p className="mt-1.5 flex items-center gap-1.5 text-xs text-soft">
             <Keyboard className="size-3.5" /> Press <Kbd>Space</Kbd> to start or stop
           </p>
 
-          <div className="mt-5 w-full">
+          <div className="mt-5 w-full pb-5">
             <Waveform bars={audio.bars} active={speech.listening} />
           </div>
+          </div>
+
 
           <AnimatePresence>
             {speechMessage && (
@@ -277,7 +288,7 @@ export function NewPrescription({
             )}
           </AnimatePresence>
 
-          <div className="mt-5 w-full">
+          <div className="w-full border-t border-line pt-4">
             <div className="mb-2 flex items-center justify-between">
               <span className="label">Live transcript</span>
               <button
@@ -321,10 +332,15 @@ export function NewPrescription({
             </Button>
             <span className="text-xs text-soft">No microphone needed.</span>
           </div>
+          <div className="w-full mt-4 border-t border-line pt-4">
+            <span className="label mb-2 block">Heard so far</span>
+            <HeardChecklist rx={rx} />
+          </div>
           <p className="mt-4 w-full border-t border-line pt-3 text-xs leading-relaxed text-soft">
             Say <span className="font-medium text-ink">"last prescription for Ramesh"</span> or{' '}
             <span className="font-medium text-ink">"Ramesh ko pichhli baar kya diya tha"</span> to open the last visit.
           </p>
+         </Spotlight>
         </Card>
 
         {/* Right: prescription */}
@@ -388,7 +404,7 @@ export function NewPrescription({
               <RotateCcw /> Next patient
             </Button>
           ) : (
-            <Button variant="primary" onClick={() => setConfirmOpen(true)} disabled={!hasContent}>
+            <Button variant="primary" className={cn(hasContent && 'shine')} onClick={() => setConfirmOpen(true)} disabled={!hasContent}>
               <Check /> Confirm &amp; Save
             </Button>
           )}

@@ -150,3 +150,62 @@
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* Dot grid that fades out from the mic, and a pointer-following spotlight. */
+.dot-grid {
+  position: relative;
+  isolation: isolate;
+}
+.dot-grid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgb(var(--ink) / 0.16) 1px, transparent 1px);
+  background-size: 18px 18px;
+  -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 46%, #000 20%, transparent 78%);
+  mask-image: radial-gradient(ellipse 62% 58% at 50% 46%, #000 20%, transparent 78%);
+}
+.spotlight {
+  position: relative;
+}
+.spotlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(360px circle at var(--sx, 50%) var(--sy, 0%), rgb(var(--accent) / 0.07), transparent 65%);
+}
+.spotlight:hover::after {
+  opacity: 1;
+}
+
+/* Slow breathing halo behind the idle mic. */
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.14); opacity: 0.15; }
+}
+.breathe {
+  animation: breathe 3.2s ease-in-out infinite;
+}
+
+/* Light sweep across the primary action when it becomes available. */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
+  animation: shine 2.8s ease-in-out infinite;
+}
+@keyframes shine {
+  0%, 55% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
