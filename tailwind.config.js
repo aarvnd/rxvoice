@@ -20,6 +20,7 @@ module.exports = {
         'accent-ink': 'rgb(var(--accent-ink) / <alpha-value>)',
         'accent-soft': 'rgb(var(--accent-soft) / <alpha-value>)',
         warn: 'rgb(var(--warn) / <alpha-value>)',
+        pulse: 'rgb(var(--pulse) / <alpha-value>)',
         'warn-soft': 'rgb(var(--warn-soft) / <alpha-value>)',
         danger: 'rgb(var(--danger) / <alpha-value>)',
         'danger-soft': 'rgb(var(--danger-soft) / <alpha-value>)',

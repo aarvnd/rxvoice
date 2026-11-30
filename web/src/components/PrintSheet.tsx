@@ -15,9 +15,9 @@ export function PrintSheet({ rx, settings, preview }: { rx: Prescription | null;
       className={preview ? '' : 'print-sheet'}
       style={{ fontFamily: "Inter, 'Noto Sans Devanagari', sans-serif", color: '#111', background: '#fff', padding: preview ? 28 : 0 }}
     >
-      <header style={{ display: 'flex', justifyContent: 'space-between', gap: 24, borderBottom: '2.5px solid #0f766e', paddingBottom: 12 }}>
+      <header style={{ display: 'flex', justifyContent: 'space-between', gap: 24, borderBottom: '2.5px solid #165dd6', paddingBottom: 12 }}>
         <div>
-          <div style={{ fontSize: '19pt', fontWeight: 700, letterSpacing: '-0.01em', color: '#0f766e' }}>{s?.clinicName || 'Clinic'}</div>
+          <div style={{ fontSize: '19pt', fontWeight: 700, letterSpacing: '-0.01em', color: '#165dd6' }}>{s?.clinicName || 'Clinic'}</div>
           <div style={{ fontSize: '9.5pt', color: '#444', marginTop: 3 }}>{s?.clinicAddress}</div>
           <div style={{ fontSize: '9.5pt', color: '#444' }}>{s?.clinicPhone}</div>
         </div>
@@ -55,7 +55,7 @@ export function PrintSheet({ rx, settings, preview }: { rx: Prescription | null;
         </section>
       )}
 
-      <div style={{ fontFamily: 'Georgia, serif', fontSize: '24pt', fontWeight: 700, color: '#0f766e', margin: '6px 0 8px' }}>Rx</div>
+      <div style={{ fontFamily: 'Georgia, serif', fontSize: '24pt', fontWeight: 700, color: '#165dd6', margin: '6px 0 8px' }}>Rx</div>
 
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10.5pt' }}>
         <thead>
@@ -92,8 +92,8 @@ export function PrintSheet({ rx, settings, preview }: { rx: Prescription | null;
                           height: 13,
                           margin: '0 5px',
                           borderRadius: '50%',
-                          border: '1.5px solid #0f766e',
-                          background: on ? '#0f766e' : 'transparent',
+                          border: '1.5px solid #165dd6',
+                          background: on ? '#165dd6' : 'transparent',
                           verticalAlign: 'middle',
                         }}
                       />

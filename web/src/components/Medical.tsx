@@ -148,7 +148,7 @@ export function MedicineIcon({ dose, className }: { dose: string; className?: st
 export function EcgLine({ className, active = true }: { className?: string; active?: boolean }) {
   const beat = 'l8 0 l3 -5 l3 5 l6 0 l3 6 l4 -26 l4 34 l3 -14 l5 0 l4 -7 l5 7 l12 0';
   return (
-    <svg viewBox="0 0 240 44" className={cn('h-8 w-40 text-accent', className)} fill="none" aria-hidden>
+    <svg viewBox="0 0 240 44" className={cn('h-8 w-40 text-pulse', className)} fill="none" aria-hidden>
       <path d={`M0 24 ${beat} ${beat} ${beat} ${beat}`} stroke="currentColor" strokeOpacity="0.18" strokeWidth="1.5" strokeLinejoin="round" />
       <path
         d={`M0 24 ${beat} ${beat} ${beat} ${beat}`}

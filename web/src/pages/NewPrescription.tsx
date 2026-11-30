@@ -13,6 +13,7 @@ import { Badge, Card, Kbd, Textarea } from '@/components/ui/primitives';
 import { Dialog, DialogContent, Tabs, TabsList, TabsTrigger, Tip } from '@/components/ui/overlays';
 import { FlowStepper, HeardChecklist, ListeningPill, Spotlight } from '@/components/Guides';
 import { DoseSchedule, MedicineIcon } from '@/components/Medical';
+import { HowItWorks } from '@/components/Illustrations';
 import { cn } from '@/lib/utils';
 
 export interface Draft {
@@ -244,6 +245,8 @@ export function NewPrescription({
           )}
         </div>
       </div>
+
+      {!hasContent && <HowItWorks />}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         {/* Left: dictation */}

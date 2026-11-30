@@ -13,6 +13,7 @@ import { NewPrescription, emptyDraft, type Draft } from '@/pages/NewPrescription
 import { History } from '@/pages/History';
 import { Patients, SettingsPage } from '@/pages/Patients';
 import { useTts } from '@/hooks/useTts';
+import { PulseCard } from '@/components/Illustrations';
 import { cn } from '@/lib/utils';
 
 export type Page = 'new' | 'history' | 'patients' | 'settings';
@@ -201,7 +202,8 @@ export default function App() {
         >
           {brand(collapsed)}
           {nav(collapsed)}
-          <div className="mt-auto border-t border-line p-3">
+          <div className="mt-auto">{!collapsed && <PulseCard />}</div>
+          <div className="border-t border-line p-3">
             {!collapsed && (
               <p className="mb-3 px-2 text-[11px] leading-relaxed text-soft">
                 The doctor confirms every prescription. RxVoice is a writing aid, not a medical device.
