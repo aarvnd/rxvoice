@@ -1,0 +1,29 @@
+/* Maps Astryx design tokens onto the RxVoice palette (light and dark). */
+[data-astryx-theme][data-astryx-theme] {
+  --color-accent: rgb(var(--accent));
+  --color-on-accent: rgb(var(--accent-ink));
+  --color-accent-muted: rgb(var(--accent-soft));
+  --color-text-accent: rgb(var(--accent));
+  --color-icon-accent: rgb(var(--accent));
+  --color-text-primary: rgb(var(--ink));
+  --color-text-secondary: rgb(var(--soft));
+  --color-icon-primary: rgb(var(--ink));
+  --color-icon-secondary: rgb(var(--soft));
+  --color-background-body: rgb(var(--bg));
+  --color-background-surface: rgb(var(--surface));
+  --color-background-card: rgb(var(--surface));
+  --color-background-popover: rgb(var(--surface));
+  --color-background-muted: rgb(var(--muted));
+  --color-border: rgb(var(--line));
+  --color-skeleton: rgb(var(--muted));
+  --color-error: rgb(var(--danger));
+  --color-text-error: rgb(var(--danger));
+  --color-error-muted: rgb(var(--danger-soft));
+  --color-on-error-muted: rgb(var(--danger));
+  --color-warning-muted: rgb(var(--warn-soft));
+  --color-on-warning-muted: rgb(var(--warn));
+  --color-success-muted: rgb(var(--accent-soft));
+  --color-on-success-muted: rgb(var(--accent));
+  --font-family-body: Inter, 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-family-heading: Inter, 'Noto Sans Devanagari', system-ui, sans-serif;
+}

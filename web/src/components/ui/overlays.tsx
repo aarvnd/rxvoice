@@ -4,6 +4,7 @@ import * as TabsPrimitive from '@radix-ui/react-tabs';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as SelectPrimitive from '@radix-ui/react-select';
 import { Check, ChevronDown, X } from 'lucide-react';
+import { Tooltip as AstryxTooltip } from '@astryxdesign/core/Tooltip';
 import { cn } from '@/lib/utils';
 
 /* Dialog */
@@ -113,17 +114,9 @@ export const TabsContent = TabsPrimitive.Content;
 export const TooltipProvider = TooltipPrimitive.Provider;
 export function Tip({ label, children }: { label: React.ReactNode; children: React.ReactElement }) {
   return (
-    <TooltipPrimitive.Root delayDuration={250}>
-      <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
-      <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          sideOffset={6}
-          className="z-[60] rounded-md bg-ink px-2 py-1 text-[11px] font-medium text-bg shadow-pop"
-        >
-          {label}
-        </TooltipPrimitive.Content>
-      </TooltipPrimitive.Portal>
-    </TooltipPrimitive.Root>
+    <AstryxTooltip content={label} delay={250}>
+      {children}
+    </AstryxTooltip>
   );
 }
 

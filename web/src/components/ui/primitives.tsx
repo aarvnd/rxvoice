@@ -1,12 +1,25 @@
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { Card as AstryxCard } from '@astryxdesign/core/Card';
+import { Badge as AstryxBadge } from '@astryxdesign/core/Badge';
+import { Skeleton as AstryxSkeleton } from '@astryxdesign/core/Skeleton';
 import { cn } from '@/lib/utils';
 
 /* Card */
 export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('rounded-xl border border-line bg-surface shadow-card', className)} {...props} />
-  ),
+  ({ className, style, ...props }, ref) => {
+    // Astryx styles outrank Tailwind padding utilities, so a p-N class is passed as the Astryx padding step.
+    const pad = /(?:^|s)p-(d+)(?:s|$)/.exec(className || '');
+    return (
+      <AstryxCard
+        ref={ref}
+        padding={(pad ? Number(pad[1]) : 0) as 0 | 5 | 6}
+        className={cn('rounded-xl border border-line bg-surface shadow-card', className)}
+        style={style}
+        {...(props as object)}
+      />
+    );
+  },
 );
 Card.displayName = 'Card';
 
@@ -65,17 +78,27 @@ const badgeVariants = cva(
     defaultVariants: { variant: 'neutral' },
   },
 );
+const BADGE_MAP = { neutral: 'neutral', accent: 'success', warn: 'warning', danger: 'error', outline: 'neutral' } as const;
 export function Badge({
   className,
   variant,
+  children,
   ...props
 }: React.HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badgeVariants>) {
-  return <span className={cn(badgeVariants({ variant }), className)} {...props} />;
+  const v = variant ?? 'neutral';
+  return (
+    <AstryxBadge
+      variant={BADGE_MAP[v]}
+      label={<span className="inline-flex items-center gap-1 [&_svg]:size-3">{children}</span>}
+      className={cn('whitespace-nowrap', v === 'outline' && 'border border-line bg-transparent', className)}
+      {...(props as object)}
+    />
+  );
 }
 
 /* Skeleton */
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('skeleton h-4', className)} aria-hidden />;
+  return <AstryxSkeleton className={cn('h-4', className)} aria-hidden />;
 }
 
 /* Table */
