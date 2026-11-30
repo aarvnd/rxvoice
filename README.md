@@ -17,6 +17,12 @@ In a busy government or private OPD, a doctor sees 60 to 150 patients a day and 
 5. **Read to patient.** The app speaks the instructions in simple Hindi: *"पैरासिटामोल, एक गोली, दिन में तीन बार, खाना खाने के बाद, पाँच दिन तक।"*
 6. **History.** Search by patient, see a visit timeline, or say *"last prescription for Ramesh"* / *"Ramesh ko pichhli baar kya diya tha"* to open the last visit and repeat it.
 
+## Live demo
+
+Try it in Chrome: https://rxvoice-nine.vercel.app
+
+The hosted demo keeps its data in temporary storage, so saved prescriptions can reset. Use Docker (below) for a persistent setup.
+
 ## Run it
 
 You need Docker. No keys, no `.env` file.
