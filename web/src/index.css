@@ -135,7 +135,7 @@
   body {
     background: #fff !important;
   }
-  body > #root > .app-shell {
+  .app-shell {
     display: none !important;
   }
   [data-sonner-toaster],
