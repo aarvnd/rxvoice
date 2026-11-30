@@ -28,6 +28,7 @@ export default defineConfig({
   resolve: {
     alias: { '@': path.resolve(__dirname, 'web/src') },
   },
+  worker: { format: 'es' },
   build: {
     outDir: '../dist',
     emptyOutDir: true,

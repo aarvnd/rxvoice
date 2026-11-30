@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Toaster, toast } from 'sonner';
 import { motion } from 'framer-motion';
 import { FilePlus2, History as HistoryIcon, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Settings as SettingsIcon, Sun, Users } from 'lucide-react';
@@ -93,9 +94,13 @@ export default function App() {
   }, []);
 
   const print = useCallback((rx: Prescription) => {
-    setPrintRx(rx);
-    toast.message('Opening print preview');
-    setTimeout(() => window.print(), 250);
+    if (typeof window.print !== 'function') {
+      toast.error('This browser cannot print. Use Share to send the prescription instead.');
+      return;
+    }
+    // Render the letterhead first, then print inside the same click so no browser blocks it.
+    flushSync(() => setPrintRx(rx));
+    window.print();
   }, []);
 
   const openLastVisit = useCallback(

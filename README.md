@@ -35,8 +35,9 @@ docker compose up --build
 
 Open **http://localhost:3000**.
 
-- **Browser:** use Chrome or Edge for the microphone (they support the Web Speech API).
+- **Browsers:** Chrome, Edge and Safari use the browser's built-in speech recognition, with live words as you speak. Firefox, Brave, Opera and other browsers without a working speech service switch to on-device recognition automatically (a Whisper model running in WebAssembly, downloaded once, about 40 MB for English): record, stop, and the text appears. Still no key.
 - **No microphone?** Click **Use sample dictation**, or use **Type or paste instead**. The full flow works without speaking.
+- **Print and share** work in every browser: Print opens the letterhead in the browser print dialog; Share offers copy, WhatsApp and the device share menu.
 
 ### Run without Docker
 
@@ -71,7 +72,7 @@ RxVoice uses no paid service. Speech-to-text and text-to-speech run in the brows
 | Backend | Node.js, Express |
 | Database | SQLite (better-sqlite3), with a JSON file fallback |
 | Frontend | React, Vite, TypeScript, Tailwind CSS, shadcn/ui-style components on Radix, framer-motion, lucide-react |
-| Speech to text | Browser Web Speech API (`en-IN`, `hi-IN`) |
+| Speech to text | Browser Web Speech API (`en-IN`, `hi-IN`), with on-device Whisper (transformers.js) as the fallback |
 | Text to speech | Browser `speechSynthesis` |
 | Parsing | Own rule-based parser in `server/parser.js` |
 | Container | Multi-stage Dockerfile, one service on port 3000 |

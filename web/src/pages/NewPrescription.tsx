@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { toast } from 'sonner';
-import { AlertTriangle, Check, CircleSlash, Copy, FileText, Keyboard, MicOff, Printer, RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { AlertTriangle, Check, CircleSlash, Copy, FileText, Keyboard, MicOff, Printer, RotateCcw, Send, Share2, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { api, emptyPrescription, prescriptionToText, SAMPLE_EN, SAMPLE_HI, type Health, type Prescription, type Settings, type Warning } from '@/lib/api';
 import { useSpeech } from '@/hooks/useSpeech';
 import { useAudioLevel } from '@/hooks/useAudioLevel';
@@ -60,6 +60,8 @@ export function NewPrescription({
   const [checked, setChecked] = useState(false);
   const [saving, setSaving] = useState(false);
   const [spoken, setSpoken] = useState<string[] | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const shareAreaRef = useRef<HTMLTextAreaElement>(null);
   const parseSeq = useRef(0);
   const tts = useTts();
 
@@ -192,18 +194,65 @@ export function NewPrescription({
     }
   };
 
-  const share = async () => {
+  const shareText = prescriptionToText(rx, settings);
+  const canSystemShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+  // Copy works everywhere: the async Clipboard API first, then the older selection-based copy.
+  const copyShareText = async () => {
     try {
-      await navigator.clipboard.writeText(prescriptionToText(rx, settings));
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(shareText);
+      } else {
+        throw new Error('clipboard api unavailable');
+      }
       toast.success('Prescription copied as text');
     } catch {
-      toast.error('Could not copy. Clipboard access was blocked.');
+      const area = shareAreaRef.current;
+      let ok = false;
+      if (area) {
+        area.focus();
+        area.select();
+        area.setSelectionRange(0, area.value.length);
+        try {
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        }
+      }
+      if (ok) toast.success('Prescription copied as text');
+      else toast.message('Text is selected', { description: 'Press Ctrl+C (or long-press and Copy) to copy it.' });
     }
   };
 
+  const systemShare = async () => {
+    try {
+      await navigator.share({ title: `Prescription for ${rx.patient.name || 'patient'}`, text: shareText });
+    } catch (e) {
+      if ((e as DOMException)?.name !== 'AbortError') toast.error('Sharing was blocked. Use Copy or WhatsApp instead.');
+    }
+  };
+
+  useEffect(() => {
+    if (speech.switched) toast.message('Using on-device voice recognition', { description: 'This browser has no working speech service. Words appear after you stop.' });
+  }, [speech.switched]);
+
+  const micTitle = speech.listening
+    ? speech.mode === 'device'
+      ? 'Recording. Tap to stop and transcribe.'
+      : 'Listening. Tap to stop.'
+    : speech.phase === 'loading'
+      ? speech.progress !== null && speech.progress < 100
+        ? `Getting the speech model ${speech.progress}%`
+        : 'Preparing speech model'
+      : speech.phase === 'transcribing'
+        ? 'Writing what you said'
+        : 'Tap and speak prescription';
+
   const speechMessage =
     speech.error === 'unsupported'
-      ? 'This browser does not support voice input. Open RxVoice in Chrome or Edge, or type the dictation below.'
+      ? 'This browser cannot use the microphone here. Type or paste the dictation below, or open RxVoice in Chrome, Edge, Safari or Firefox.'
+      : speech.error === 'device-failed'
+        ? 'On-device voice recognition could not start. Check the internet connection for the one-time model download, or type the dictation below.'
       : speech.error === 'denied'
         ? 'Microphone permission was denied. Allow the microphone in the address bar, or type the dictation below.'
         : speech.error === 'no-mic'
@@ -268,11 +317,14 @@ export function NewPrescription({
           </Tabs>
           </div>
 
-          <MicOrb listening={speech.listening} level={audio.level} disabled={!speech.supported} onToggle={toggleMic} />
+          <MicOrb listening={speech.listening} level={audio.level} disabled={!speech.supported || speech.busy} onToggle={toggleMic} />
 
-          <p className="text-lg font-semibold tracking-tight">
-            {speech.listening ? 'Listening. Tap to stop.' : 'Tap and speak prescription'}
+          <p className="text-lg font-semibold tracking-tight" aria-live="polite">
+            {micTitle}
           </p>
+          {speech.mode === 'device' && speech.supported && (
+            <p className="mt-1 text-center text-xs text-soft">On-device recognition: words appear after you stop.</p>
+          )}
           <p className="mt-1.5 flex items-center gap-1.5 text-xs text-soft">
             <Keyboard className="size-3.5" /> Press <Kbd>Space</Kbd> to start or stop
           </p>
@@ -408,7 +460,7 @@ export function NewPrescription({
 'Doctor confirms before saving.'
             )}
           </div>
-          <Button variant="outline" onClick={share} disabled={!hasContent}>
+          <Button variant="outline" onClick={() => setShareOpen(true)} disabled={!hasContent}>
             <Copy /> <span className="hidden sm:inline">Share</span>
           </Button>
           <Button variant="outline" onClick={readAloud} disabled={rx.medicines.length === 0}>
@@ -430,6 +482,41 @@ export function NewPrescription({
           )}
         </div>
       </div>
+
+      {/* Share: copy, WhatsApp or the device share sheet. The text box is the fallback that always works. */}
+      <Dialog open={shareOpen} onOpenChange={setShareOpen}>
+        <DialogContent title="Share prescription" description="Copy the text, send it on WhatsApp, or use your device's share menu.">
+          <div className="space-y-4 p-5">
+            <textarea
+              ref={shareAreaRef}
+              readOnly
+              rows={9}
+              value={shareText}
+              aria-label="Prescription text"
+              onFocus={(e) => e.currentTarget.select()}
+              className="scroll-thin w-full resize-none rounded-lg border border-line bg-bg/60 px-3 py-2.5 font-mono text-[13px] leading-relaxed text-ink outline-none focus:border-accent"
+            />
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="outline" onClick={copyShareText}>
+                <Copy /> Copy text
+              </Button>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-8 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink transition-colors hover:bg-muted"
+              >
+                <Send className="size-4" /> WhatsApp
+              </a>
+              {canSystemShare && (
+                <Button variant="primary" onClick={systemShare}>
+                  <Share2 /> Share
+                </Button>
+              )}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Doctor confirmation */}
       <Dialog open={confirmOpen} onOpenChange={(v) => { setConfirmOpen(v); if (!v) setChecked(false); }}>
