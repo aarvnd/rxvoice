@@ -1,4 +1,5 @@
 import type { Prescription, Settings } from '@/lib/api';
+import { scheduleFrom } from '@/components/Medical';
 import { formatDate } from '@/lib/utils';
 
 // Letterhead prescription. Hidden on screen (unless `preview`), shown alone when printing.
@@ -65,6 +66,7 @@ export function PrintSheet({ rx, settings, preview }: { rx: Prescription | null;
             <th style={head}>Frequency</th>
             <th style={head}>Timing</th>
             <th style={head}>Duration</th>
+            <th style={{ ...head, textAlign: 'center' }}>Morning / Noon / Night</th>
           </tr>
         </thead>
         <tbody>
@@ -78,6 +80,25 @@ export function PrintSheet({ rx, settings, preview }: { rx: Prescription | null;
               <td style={cell}>{m.frequency}</td>
               <td style={cell}>{m.timing}</td>
               <td style={cell}>{m.duration}</td>
+              <td style={{ ...cell, textAlign: 'center', whiteSpace: 'nowrap' }}>
+                {scheduleFrom(m.frequency, m.timing).asNeeded
+                  ? 'When needed'
+                  : scheduleFrom(m.frequency, m.timing).slots.map((on, k) => (
+                      <span
+                        key={k}
+                        style={{
+                          display: 'inline-block',
+                          width: 13,
+                          height: 13,
+                          margin: '0 5px',
+                          borderRadius: '50%',
+                          border: '1.5px solid #0f766e',
+                          background: on ? '#0f766e' : 'transparent',
+                          verticalAlign: 'middle',
+                        }}
+                      />
+                    ))}
+              </td>
             </tr>
           ))}
         </tbody>

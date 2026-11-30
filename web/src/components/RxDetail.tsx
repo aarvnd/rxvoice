@@ -2,6 +2,7 @@ import { Printer, Repeat2, Volume2 } from 'lucide-react';
 import type { Prescription } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/primitives';
+import { DoseSchedule, MedicineIcon } from '@/components/Medical';
 import { formatDateTime, relativeDay } from '@/lib/utils';
 
 // Read-only view of a saved prescription, used in the last-visit sheet and the timeline.
@@ -43,12 +44,15 @@ export function RxDetail({
       <ol className="divide-y divide-line/70 rounded-lg border border-line">
         {rx.medicines.map((m, i) => (
           <li key={i} className="flex gap-3 px-3 py-2.5">
-            <span className="mt-0.5 font-mono text-xs text-soft">{i + 1}</span>
+            <span className="mt-0.5 text-accent"><MedicineIcon dose={m.dose} /></span>
             <div className="min-w-0">
               <p className="text-sm font-medium">
                 {m.name} <span className="font-mono text-[13px] font-normal text-soft">{m.strength}</span>
               </p>
               <p className="mt-0.5 font-mono text-xs text-soft">{[m.dose, m.frequency, m.timing, m.duration].filter(Boolean).join(' · ')}</p>
+              <div className="mt-1.5">
+                <DoseSchedule frequency={m.frequency} timing={m.timing} />
+              </div>
             </div>
           </li>
         ))}
