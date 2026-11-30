@@ -97,7 +97,7 @@ export function History({
       <div className="grid gap-4 sm:grid-cols-3">
         <StatTile icon={<ClipboardList />} label="Prescriptions today" value={stats?.today ?? 0} />
         <StatTile icon={<Users />} label="Total patients" value={stats?.totalPatients ?? 0} />
-        <StatTile icon={<Clock />} label="Average time saved" value={stats?.avgMinutesSaved ?? 0} unit="min per patient" decimals={1} />
+        <StatTile icon={<Clock />} label="Estimated time saved" value={stats?.avgMinutesSaved ?? 0} unit="min per patient" decimals={1} />
       </div>
 
       <Card>

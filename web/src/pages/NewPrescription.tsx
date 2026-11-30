@@ -240,9 +240,9 @@ export function NewPrescription({
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         {/* Left: dictation */}
-        <Card className="flex flex-col items-center p-6">
+        <Card className="flex min-w-0 flex-col items-center p-6">
           <Tabs value={lang} onValueChange={(v) => { speech.stop(); setLang(v as 'en' | 'hi'); }}>
             <TabsList aria-label="Dictation language">
               <TabsTrigger value="en">English</TabsTrigger>
@@ -328,7 +328,7 @@ export function NewPrescription({
         </Card>
 
         {/* Right: prescription */}
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <RxCard
             rx={rx}
             warnings={warnings}

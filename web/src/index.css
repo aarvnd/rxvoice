@@ -62,7 +62,7 @@
     @apply text-[11px] font-medium uppercase tracking-[0.08em] text-soft;
   }
   .cell-input {
-    @apply w-full rounded-md border border-transparent bg-transparent px-2 py-1.5 text-sm text-ink outline-none transition-colors placeholder:text-soft/60 hover:border-line focus:border-accent focus:bg-surface;
+    @apply w-full rounded-md border border-transparent bg-transparent px-1.5 py-1.5 text-[13px] text-ink outline-none transition-colors placeholder:text-soft/60 hover:border-line focus:border-accent focus:bg-surface;
   }
   .skeleton {
     @apply relative overflow-hidden rounded-md bg-muted;

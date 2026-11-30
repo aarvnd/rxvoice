@@ -54,7 +54,7 @@ export function PrintSheet({ rx, settings, preview }: { rx: Prescription | null;
         </section>
       )}
 
-      <div style={{ fontFamily: 'Georgia, serif', fontSize: '24pt', fontWeight: 700, color: '#0f766e', margin: '6px 0 8px' }}>℞</div>
+      <div style={{ fontFamily: 'Georgia, serif', fontSize: '24pt', fontWeight: 700, color: '#0f766e', margin: '6px 0 8px' }}>Rx</div>
 
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10.5pt' }}>
         <thead>

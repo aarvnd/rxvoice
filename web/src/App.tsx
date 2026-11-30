@@ -253,7 +253,7 @@ export default function App() {
               aria-label="Open command palette"
             >
               <Search className="size-4" />
-              <span className="hidden flex-1 text-left sm:block">Search patients, commands</span>
+              <span className="hidden flex-1 truncate whitespace-nowrap text-left sm:block">Search patients</span>
               <span className="hidden sm:block">
                 <Kbd>Ctrl K</Kbd>
               </span>

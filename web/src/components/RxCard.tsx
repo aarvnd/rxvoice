@@ -47,8 +47,8 @@ export function RxCard({
     <Card className={cn('overflow-hidden', active && 'beam')}>
       <CardHeader>
         <div className="flex items-center gap-3">
-          <span className="font-serif text-2xl font-bold leading-none text-accent" aria-hidden>
-            ℞
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft font-serif text-base font-bold text-accent" aria-hidden>
+            Rx
           </span>
           <div>
             <CardTitle>Prescription</CardTitle>
@@ -129,8 +129,8 @@ export function RxCard({
               />
             ) : (
               <div className="scroll-thin overflow-x-auto">
-                <div className="min-w-[760px]">
-                  <div className="grid grid-cols-[28px_1.6fr_0.9fr_1fr_1.4fr_1.1fr_0.9fr_36px] items-center gap-1 border-b border-line bg-muted/50 px-2 py-2">
+                <div className="min-w-[640px]">
+                  <div className="grid grid-cols-[24px_1.5fr_0.8fr_0.9fr_1.35fr_1.1fr_0.8fr_32px] items-center gap-1 border-b border-line bg-muted/50 px-2 py-2">
                     <span className="label text-center">#</span>
                     {COLS.map((c) => (
                       <span key={c.key} className="label px-2">
@@ -157,13 +157,13 @@ export function RxCard({
                             danger && !m.unclear && 'bg-danger-soft/50',
                           )}
                         >
-                          <div className="grid grid-cols-[28px_1.6fr_0.9fr_1fr_1.4fr_1.1fr_0.9fr_36px] items-center gap-1 px-2 py-1.5">
+                          <div className="grid grid-cols-[24px_1.5fr_0.8fr_0.9fr_1.35fr_1.1fr_0.8fr_32px] items-center gap-1 px-2 py-1.5">
                             <span className="text-center font-mono text-xs text-soft">{i + 1}</span>
                             {COLS.map((c) => (
                               <input
                                 key={c.key}
                                 aria-label={`${c.label} for medicine ${i + 1}`}
-                                className={cn('cell-input', c.mono && 'font-mono text-[13px]', c.key === 'name' && 'font-medium')}
+                                className={cn('cell-input', c.mono && 'font-mono text-xs', c.key === 'name' && 'font-medium')}
                                 value={m[c.key] as string}
                                 placeholder={c.placeholder}
                                 onChange={(e) =>
