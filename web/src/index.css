@@ -1,0 +1,152 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Colour tokens: warm paper in light mode, deep ink in dark mode, one teal accent. */
+:root {
+  --bg: 250 248 244;
+  --surface: 255 255 255;
+  --muted: 243 240 234;
+  --line: 229 224 215;
+  --ink: 28 32 36;
+  --soft: 104 110 116;
+  --accent: 15 118 110;
+  --accent-ink: 255 255 255;
+  --accent-soft: 224 242 239;
+  --warn: 180 83 9;
+  --warn-soft: 254 243 199;
+  --danger: 185 28 28;
+  --danger-soft: 254 226 226;
+}
+
+.dark {
+  --bg: 16 20 24;
+  --surface: 23 28 33;
+  --muted: 31 37 43;
+  --line: 44 52 60;
+  --ink: 232 234 236;
+  --soft: 148 157 166;
+  --accent: 45 170 158;
+  --accent-ink: 8 24 22;
+  --accent-soft: 22 52 50;
+  --warn: 245 178 72;
+  --warn-soft: 62 44 16;
+  --danger: 248 113 113;
+  --danger-soft: 66 24 24;
+}
+
+@layer base {
+  * {
+    @apply border-line;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-bg font-sans text-ink;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: rgb(var(--accent) / 0.22);
+  }
+}
+
+@layer components {
+  .label {
+    @apply text-[11px] font-medium uppercase tracking-[0.08em] text-soft;
+  }
+  .cell-input {
+    @apply w-full rounded-md border border-transparent bg-transparent px-2 py-1.5 text-sm text-ink outline-none transition-colors placeholder:text-soft/60 hover:border-line focus:border-accent focus:bg-surface;
+  }
+  .skeleton {
+    @apply relative overflow-hidden rounded-md bg-muted;
+  }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full animate-shimmer;
+    background: linear-gradient(90deg, transparent, rgb(var(--surface) / 0.7), transparent);
+  }
+}
+
+/* Border beam: a thin light that travels around the active card. */
+.beam {
+  position: relative;
+}
+.beam::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--beam-angle, 0deg), transparent 0 78%, rgb(var(--accent)) 92%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: beam-spin 4s linear infinite;
+  pointer-events: none;
+}
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: rgb(var(--line));
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print: only the letterhead sheet is printed. */
+.print-sheet {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  body > #root > .app-shell {
+    display: none !important;
+  }
+  [data-sonner-toaster],
+  [data-radix-portal] {
+    display: none !important;
+  }
+  .print-sheet {
+    display: block !important;
+    color: #111;
+    font-size: 11.5pt;
+  }
+  .print-sheet * {
+    color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
