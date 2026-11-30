@@ -8,14 +8,14 @@ import { cn } from '@/lib/utils';
 /* Card */
 export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, style, ...props }, ref) => {
-    // Astryx styles outrank Tailwind padding utilities, so a p-N class is passed as the Astryx padding step.
-    const pad = /(?:^|s)p-(d+)(?:s|$)/.exec(className || '');
+    // Astryx styles outrank Tailwind padding utilities, so a p-N class is applied as an inline padding instead.
+    const pad = /(?:^|\s)p-(\d+)(?:\s|$)/.exec(className || '');
     return (
       <AstryxCard
         ref={ref}
-        padding={(pad ? Number(pad[1]) : 0) as 0 | 5 | 6}
+        padding={0}
         className={cn('rounded-xl border border-line bg-surface shadow-card', className)}
-        style={style}
+        style={pad ? { padding: `${Number(pad[1]) * 0.25}rem`, ...style } : style}
         {...(props as object)}
       />
     );
