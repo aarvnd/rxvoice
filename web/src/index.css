@@ -209,3 +209,47 @@
   0%, 55% { transform: translateX(-120%); }
   100% { transform: translateX(120%); }
 }
+
+/* Medical illustrations */
+.ecg-trace {
+  stroke-dasharray: 22 78;
+  animation: ecg 2.6s linear infinite;
+}
+@keyframes ecg {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+.art-line {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: art-write 3.2s ease-in-out infinite;
+}
+@keyframes art-write {
+  0%, 12% { transform: scaleX(0.15); opacity: 0.4; }
+  45%, 100% { transform: scaleX(1); opacity: 1; }
+}
+.art-float {
+  animation: art-float 4s ease-in-out infinite;
+}
+@keyframes art-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(4deg); }
+}
+.art-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-ping 2s ease-out infinite;
+}
+@keyframes art-ping {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+
+/* Page change: a short CSS fade that can never leave the page hidden. */
+.page-enter {
+  animation: page-enter 0.18s ease-out;
+}
+@keyframes page-enter {
+  from { opacity: 0.4; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}

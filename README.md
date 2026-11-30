@@ -96,7 +96,13 @@ RxVoice is a writing aid for a qualified doctor. It is **not a medical device** 
 
 ## Screenshots
 
-_To be added._
+| Dictation and prescription | Doctor confirmation |
+| --- | --- |
+| ![Prescription filled from dictation](docs/screenshots/prescription.png) | ![Confirm dialog](docs/screenshots/confirm.png) |
+
+| Hindi dictation, dark mode | Printed letterhead |
+| --- | --- |
+| ![Hindi dictation in dark mode](docs/screenshots/hindi-dark.png) | ![Print view](docs/screenshots/print.png) |
 
 ## Demo video
 

@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Badge, Card, Kbd, Textarea } from '@/components/ui/primitives';
 import { Dialog, DialogContent, Tabs, TabsList, TabsTrigger, Tip } from '@/components/ui/overlays';
 import { FlowStepper, HeardChecklist, ListeningPill, Spotlight } from '@/components/Guides';
+import { DoseSchedule, MedicineIcon } from '@/components/Medical';
 import { cn } from '@/lib/utils';
 
 export interface Draft {
@@ -363,6 +364,17 @@ export function NewPrescription({
                   <div className="space-y-1.5 font-hindi text-[15px] leading-7">
                     {spoken.map((l, i) => (
                       <p key={i}>{l}</p>
+                    ))}
+                  </div>
+                  <div className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
+                    {rx.medicines.filter((m) => m.name.trim()).map((m, i) => (
+                      <div key={i} className="rounded-lg border border-line bg-bg/60 p-3">
+                        <p className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                          <span className="text-accent"><MedicineIcon dose={m.dose} className="size-5" /></span>
+                          {m.name} <span className="font-mono text-xs font-normal text-soft">{m.duration}</span>
+                        </p>
+                        <DoseSchedule frequency={m.frequency} timing={m.timing} size="lg" hindi />
+                      </div>
                     ))}
                   </div>
                 </Card>

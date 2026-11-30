@@ -1,11 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, CalendarDays, Plus, ShieldAlert, Trash2 } from 'lucide-react';
 import { emptyMedicine, type Medicine, type Prescription, type Warning } from '@/lib/api';
-import { Badge, Card, CardContent, CardHeader, CardTitle, EmptyState, Input, Skeleton, Textarea } from '@/components/ui/primitives';
+import { Badge, Card, CardContent, CardHeader, CardTitle, Input, Skeleton, Textarea } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/overlays';
 import { cn } from '@/lib/utils';
-import { Pill } from 'lucide-react';
+import { DoseSchedule, EcgLine, MedicineIcon, PrescriptionArt } from '@/components/Medical';
 
 const GENDERS = [
   { value: 'M', label: 'Male' },
@@ -56,6 +56,7 @@ export function RxCard({
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <EcgLine className="hidden sm:block" active={active} />
           {parsing && <Badge variant="accent">Reading dictation</Badge>}
           {unclearCount > 0 && (
             <Badge variant="warn">
@@ -122,11 +123,13 @@ export function RxCard({
                 <Skeleton className="h-5 w-4/5" />
               </div>
             ) : rx.medicines.length === 0 ? (
-              <EmptyState
-                icon={<Pill />}
-                title="No medicines yet"
-                body="Dictate the prescription, use the sample dictation, or add a row and type it in."
-              />
+              <div className="flex flex-col items-center px-6 py-8 text-center">
+                <PrescriptionArt />
+                <p className="mt-4 text-sm font-semibold text-ink">No medicines yet</p>
+                <p className="mt-1 max-w-xs text-[13px] leading-relaxed text-soft">
+                  Dictate the prescription, use the sample dictation, or add a row and type it in.
+                </p>
+              </div>
             ) : (
               <div className="scroll-thin overflow-x-auto">
                 <div className="min-w-[640px]">
@@ -158,7 +161,9 @@ export function RxCard({
                           )}
                         >
                           <div className="grid grid-cols-[24px_1.5fr_0.8fr_0.9fr_1.35fr_1.1fr_0.8fr_32px] items-center gap-1 px-2 py-1.5">
-                            <span className="text-center font-mono text-xs text-soft">{i + 1}</span>
+                            <span className="flex justify-center text-accent" title={`Medicine ${i + 1}`}>
+                              <MedicineIcon dose={m.dose} />
+                            </span>
                             {COLS.map((c) => (
                               <input
                                 key={c.key}
@@ -180,6 +185,11 @@ export function RxCard({
                               <Trash2 className="size-4" />
                             </button>
                           </div>
+                          {(m.frequency || m.timing) && (
+                            <div className="flex items-center gap-2 px-9 pb-2">
+                              <DoseSchedule frequency={m.frequency} timing={m.timing} />
+                            </div>
+                          )}
                           {(m.unclear || rowWarnings.length > 0) && (
                             <div className="flex flex-wrap items-center gap-2 px-10 pb-2.5">
                               {m.unclear && (

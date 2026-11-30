@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Toaster, toast } from 'sonner';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { FilePlus2, History as HistoryIcon, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Settings as SettingsIcon, Sun, Users } from 'lucide-react';
 import { api, type Health, type PatientSummary, type Prescription, type Settings } from '@/lib/api';
 import { Button } from '@/components/ui/button';
@@ -272,14 +272,7 @@ export default function App() {
           )}
 
           <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-8 sm:py-8">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={page}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.16 }}
-              >
+            <div key={page} className="page-enter">
                 {page === 'new' && (
                   <NewPrescription
                     draft={draft}
@@ -303,8 +296,7 @@ export default function App() {
                 )}
                 {page === 'patients' && <Patients refreshKey={refreshKey} onOpen={openLastVisit} />}
                 {page === 'settings' && <SettingsPage settings={settings} onSaved={setSettings} />}
-              </motion.div>
-            </AnimatePresence>
+            </div>
           </main>
         </div>
 

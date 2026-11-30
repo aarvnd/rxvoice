@@ -1,21 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ClipboardList, Clock, FileText, Search, Users } from 'lucide-react';
+import { ClipboardList, Clock, Search, Users } from 'lucide-react';
 import { api, type Prescription, type Stats } from '@/lib/api';
-import { Badge, Card, EmptyState, Input, Skeleton, Table, Td, Th } from '@/components/ui/primitives';
+import { Badge, Card, Input, Skeleton, Table, Td, Th } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/overlays';
 import { NumberTicker } from '@/components/NumberTicker';
 import { RxDetail } from '@/components/RxDetail';
+import { EcgLine, MedicineIcon, PrescriptionArt } from '@/components/Medical';
+import { MostPrescribed, VisitsWeek } from '@/components/Insights';
 import { formatDate, initials, relativeDay } from '@/lib/utils';
 
 type Range = 'all' | 'today' | 'week';
 
 function StatTile({ icon, label, value, unit, decimals }: { icon: React.ReactNode; label: string; value: number; unit?: string; decimals?: number }) {
   return (
-    <Card className="flex items-center gap-4 p-5">
-      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent [&_svg]:size-5">{icon}</div>
-      <div>
+    <Card className="relative flex min-w-0 items-center gap-4 overflow-hidden p-5">
+      <EcgLine className="pointer-events-none absolute -bottom-1 right-2 h-9 w-36 opacity-40" active={false} />
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent [&_svg]:size-5">{icon}</div>
+      <div className="relative min-w-0">
         <p className="label">{label}</p>
         <p className="mt-0.5 text-2xl font-semibold tracking-tight">
           <NumberTicker value={value} decimals={decimals} />
@@ -48,6 +51,12 @@ export function History({
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<string>('');
+  const [all, setAll] = useState<Prescription[]>([]);
+
+  // Unfiltered list for the insight cards, independent of the search box.
+  useEffect(() => {
+    api.list('', 500).then((r) => setAll(r.items)).catch(() => {});
+  }, [refreshKey]);
 
   useEffect(() => setQuery(initialQuery), [initialQuery]);
 
@@ -100,6 +109,11 @@ export function History({
         <StatTile icon={<Clock />} label="Estimated time saved" value={stats?.avgMinutesSaved ?? 0} unit="min per patient" decimals={1} />
       </div>
 
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <MostPrescribed items={all} />
+        <VisitsWeek items={all} />
+      </div>
+
       <Card>
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
           <div className="relative min-w-[220px] flex-1">
@@ -128,7 +142,11 @@ export function History({
         </div>
 
         {error ? (
-          <EmptyState icon={<FileText />} title="Could not load history" body={error} />
+          <div className="flex flex-col items-center px-6 py-10 text-center" role="alert">
+            <PrescriptionArt className="opacity-60" />
+            <p className="mt-4 text-sm font-semibold text-ink">Could not load history</p>
+            <p className="mt-1 max-w-xs text-[13px] leading-relaxed text-soft">{error}</p>
+          </div>
         ) : items === null ? (
           <div className="space-y-3 p-5">
             {[0, 1, 2, 3].map((i) => (
@@ -136,12 +154,23 @@ export function History({
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <EmptyState
-            icon={<FileText />}
-            title={query ? `No prescriptions for "${query}"` : 'No prescriptions yet'}
-            body={query ? 'Check the spelling or clear the search.' : 'Confirmed prescriptions appear here.'}
-            action={<Button variant="primary" size="sm" onClick={onNew}>New prescription</Button>}
-          />
+          <div className="flex flex-col items-center px-6 py-10 text-center">
+            <PrescriptionArt />
+            <p className="mt-4 text-sm font-semibold text-ink">{query ? `No prescriptions for "${query}"` : 'No prescriptions yet'}</p>
+            <p className="mt-1 max-w-xs text-[13px] leading-relaxed text-soft">
+              {query ? 'Check the spelling or clear the search.' : 'Confirmed prescriptions appear here.'}
+            </p>
+            <div className="mt-4 flex gap-2">
+              {query && (
+                <Button size="sm" onClick={() => setQuery('')}>
+                  Clear search
+                </Button>
+              )}
+              <Button variant="primary" size="sm" onClick={onNew}>
+                New prescription
+              </Button>
+            </div>
+          </div>
         ) : view === 'table' ? (
           <Table>
             <thead>
@@ -177,7 +206,10 @@ export function History({
                   <Td>
                     <div className="flex max-w-[280px] flex-wrap gap-1">
                       {rx.medicines.slice(0, 3).map((m, i) => (
-                        <Badge key={i}>{m.name}</Badge>
+                        <Badge key={i}>
+                          <MedicineIcon dose={m.dose} className="size-3" />
+                          {m.name}
+                        </Badge>
                       ))}
                       {rx.medicines.length > 3 && <Badge variant="outline">+{rx.medicines.length - 3}</Badge>}
                     </div>
