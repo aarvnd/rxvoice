@@ -14,6 +14,7 @@ import { History } from '@/pages/History';
 import { Patients, SettingsPage } from '@/pages/Patients';
 import { useTts } from '@/hooks/useTts';
 import { PulseCard } from '@/components/Illustrations';
+import { InfoTip } from '@/components/InfoTip';
 import { cn } from '@/lib/utils';
 
 export type Page = 'new' | 'history' | 'patients' | 'settings';
@@ -205,8 +206,11 @@ export default function App() {
           <div className="mt-auto">{!collapsed && <PulseCard />}</div>
           <div className="border-t border-line p-3">
             {!collapsed && (
-              <p className="mb-3 px-2 text-[11px] leading-relaxed text-soft">
-                The doctor confirms every prescription. RxVoice is a writing aid, not a medical device.
+              <p className="mb-3 flex items-center gap-1.5 px-2 text-[11px] text-soft">
+                Doctor confirms every prescription
+                <InfoTip label="Safety note" side="top">
+                  The doctor reads and confirms every prescription before it is saved, printed or read aloud. RxVoice is a writing aid, not a medical device.
+                </InfoTip>
               </p>
             )}
             <Button

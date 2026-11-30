@@ -9,6 +9,7 @@ import { NumberTicker } from '@/components/NumberTicker';
 import { RxDetail } from '@/components/RxDetail';
 import { EcgLine, MedicineIcon, PrescriptionArt } from '@/components/Medical';
 import { MostPrescribed, VisitsWeek } from '@/components/Insights';
+import { InfoTip } from '@/components/InfoTip';
 import { formatDate, initials, relativeDay } from '@/lib/utils';
 
 type Range = 'all' | 'today' | 'week';

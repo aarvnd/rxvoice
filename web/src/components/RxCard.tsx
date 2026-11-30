@@ -4,6 +4,7 @@ import { emptyMedicine, type Medicine, type Prescription, type Warning } from '@
 import { Badge, Card, CardContent, CardHeader, CardTitle, Input, Skeleton, Textarea } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/overlays';
+import { InfoTip } from '@/components/InfoTip';
 import { cn } from '@/lib/utils';
 import { DoseSchedule, EcgLine, MedicineIcon, PrescriptionArt } from '@/components/Medical';
 
@@ -51,8 +52,12 @@ export function RxCard({
             Rx
           </span>
           <div>
-            <CardTitle>Prescription</CardTitle>
-            <p className="text-xs text-soft">Fills in as you speak. Every field can be edited.</p>
+            <CardTitle className="flex items-center gap-1.5">
+              Prescription
+              <InfoTip label="About this card">
+                This card fills in as you speak. Every field can be edited. Amber rows were not recognised and need a check before saving.
+              </InfoTip>
+            </CardTitle>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -126,9 +131,7 @@ export function RxCard({
               <div className="flex flex-col items-center px-6 py-8 text-center">
                 <PrescriptionArt />
                 <p className="mt-4 text-sm font-semibold text-ink">No medicines yet</p>
-                <p className="mt-1 max-w-xs text-[13px] leading-relaxed text-soft">
-                  Dictate the prescription, use the sample dictation, or add a row and type it in.
-                </p>
+                <p className="mt-1 text-[13px] text-soft">Dictate, use the sample, or add a row.</p>
               </div>
             ) : (
               <div className="scroll-thin overflow-x-auto">
@@ -198,9 +201,7 @@ export function RxCard({
                                 </Badge>
                               )}
                               {m.unclear && (
-                                <span className="text-xs text-warn">
-                                  {m.note || 'Medicine name was not recognised. It is shown as heard, not guessed.'}
-                                </span>
+                                <span className="text-xs text-warn">Shown as heard, not guessed.</span>
                               )}
                               {m.unclear && (
                                 <button

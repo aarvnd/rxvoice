@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { InfoTip } from '@/components/InfoTip';
 
 // Hand-drawn SVG scenes that explain the flow: doctor speaks, prescription is written, patient hears it.
 
@@ -98,10 +99,14 @@ export function HowItWorks() {
           <li key={title} className="flex min-w-0 items-center gap-3">
             <Scene />
             <div className="min-w-0 flex-1">
-              <p className="label text-accent">Step {i + 1}</p>
+              <p className="label flex items-center gap-1.5 text-accent">
+                Step {i + 1}
+                <InfoTip label={title} align={i === 2 ? 'end' : 'start'}>
+                  {body}
+                </InfoTip>
+              </p>
               <p className="truncate text-sm font-semibold tracking-tight">{title}</p>
               <p className="truncate font-hindi text-xs text-soft">{hindi}</p>
-              <p className="mt-0.5 hidden text-xs leading-snug text-soft xl:block">{body}</p>
             </div>
             {i < STEPS.length - 1 && <ArrowRight className="hidden size-4 shrink-0 text-line lg:block" aria-hidden />}
           </li>

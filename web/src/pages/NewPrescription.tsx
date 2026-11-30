@@ -14,6 +14,7 @@ import { Dialog, DialogContent, Tabs, TabsList, TabsTrigger, Tip } from '@/compo
 import { FlowStepper, HeardChecklist, ListeningPill, Spotlight } from '@/components/Guides';
 import { DoseSchedule, MedicineIcon } from '@/components/Medical';
 import { HowItWorks } from '@/components/Illustrations';
+import { InfoTip } from '@/components/InfoTip';
 import { cn } from '@/lib/utils';
 
 export interface Draft {
@@ -217,8 +218,12 @@ export function NewPrescription({
     <div className="pb-28">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">New prescription</h1>
-          <p className="mt-1 text-sm text-soft">Speak while you examine. Review, confirm, then print or read it to the patient.</p>
+          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+            New prescription
+            <InfoTip label="How this screen works">
+              Speak while you examine the patient. Review the prescription, confirm it, then print it or read it to the patient in Hindi.
+            </InfoTip>
+          </h1>
           <div className="mt-4">
             <FlowStepper step={saved ? 3 : confirmOpen ? 2 : hasContent ? 1 : 0} />
           </div>
@@ -294,7 +299,13 @@ export function NewPrescription({
 
           <div className="w-full border-t border-line pt-4">
             <div className="mb-2 flex items-center justify-between">
-              <span className="label">Live transcript</span>
+              <span className="label flex items-center gap-1.5">
+                Live transcript
+                <InfoTip label="What to say">
+                  Say the patient, the complaint, then each medicine with dose, frequency and days. To open an earlier visit, say
+                  "last prescription for Ramesh" or "Ramesh ko pichhli baar kya diya tha".
+                </InfoTip>
+              </span>
               <button
                 type="button"
                 onClick={() => setTyping((v) => !v)}
@@ -322,9 +333,7 @@ export function NewPrescription({
                 {transcript || speech.interim ? (
                   <TranscriptReveal text={transcript} interim={speech.interim} />
                 ) : (
-                  <p className="text-sm leading-6 text-soft">
-                    Your words appear here. Say the patient, the complaint, then each medicine with dose, frequency and days.
-                  </p>
+                  <p className="text-sm leading-6 text-soft">Your words appear here.</p>
                 )}
               </div>
             )}
@@ -340,10 +349,6 @@ export function NewPrescription({
             <span className="label mb-2 block">Heard so far</span>
             <HeardChecklist rx={rx} />
           </div>
-          <p className="mt-4 w-full border-t border-line pt-3 text-xs leading-relaxed text-soft">
-            Say <span className="font-medium text-ink">"last prescription for Ramesh"</span> or{' '}
-            <span className="font-medium text-ink">"Ramesh ko pichhli baar kya diya tha"</span> to open the last visit.
-          </p>
          </Spotlight>
         </Card>
 
@@ -400,7 +405,7 @@ export function NewPrescription({
                 <AlertTriangle className="size-4 text-warn" /> {unclear} unclear, check before saving
               </>
             ) : (
-              'Nothing is final until the doctor confirms.'
+'Doctor confirms before saving.'
             )}
           </div>
           <Button variant="outline" onClick={share} disabled={!hasContent}>
