@@ -45,7 +45,31 @@ Dictation works in English, Hindi and mixed Hinglish, because that is how doctor
 
 ---
 
-## 3. Who it is for, and how many
+## 3. How it works
+
+1. **Speech to text.** The doctor taps the mic and speaks. The browser's Web Speech API turns the speech into text, in English (en-IN) or Hindi (hi-IN). If there is no mic, the doctor can type or paste.
+2. **Text to structure.** Our own rule-based parser on the server splits the text into patient name, age, gender, complaints, medicines, advice and follow-up.
+3. **Medicine matching.** Each medicine is matched against a dictionary of about 100 common OPD medicines, with brand names and mis-heard spellings. "Dolo 650" becomes Paracetamol 650 mg. Fuzzy matching corrects small speech errors.
+4. **Hindi and Hinglish.** Phrases like "din mein teen baar", "khane ke baad" and "paanch din" become "three times a day", "after food" and "5 days".
+5. **Safety checks.** Unclear names are flagged, unusual daily doses get a warning, and the doctor must tick a confirmation before saving.
+6. **Outputs.** A printed letterhead with morning, noon and night marks; simple Hindi instructions spoken aloud; and a saved record in SQLite for the next visit.
+
+---
+
+## 4. What problems it solves
+
+| Problem today | With RxVoice |
+| --- | --- |
+| Doctor loses time writing or typing each prescription | Doctor speaks while examining; the prescription writes itself |
+| Handwriting is unreadable for the chemist and the patient | Clean printed prescription with name, strength, dose, frequency, timing and duration |
+| Low-literacy patients cannot read English instructions | Instructions are read aloud in simple Hindi, with morning, noon and night icons |
+| Wrong dose or timing because of misreading | Structured fields, dose warnings, and the doctor confirms every prescription |
+| No quick record of the last visit | Searchable history, patient timeline, and "repeat last prescription" in one click |
+| Voice tools usually need paid AI and internet keys | Works with no secret key and no paid service |
+
+---
+
+## 5. Who it is for, and how many
 
 **Primary users: OPD doctors and small clinics in India.**
 
@@ -62,7 +86,7 @@ Dictation works in English, Hindi and mixed Hinglish, because that is how doctor
 
 ---
 
-## 4. What it depends on
+## 6. What it depends on
 
 | Need | What we use today | Cost |
 | --- | --- | --- |
@@ -76,7 +100,7 @@ The app starts and runs the full flow with **no secret key at all**.
 
 ---
 
-## 5. If a dependency gets costly or stops working
+## 7. If a dependency gets costly or stops working
 
 - **The LLM gets costly or goes down.** Nothing breaks. The built-in rule-based parser is the default, and the LLM is only an optional upgrade. The app shows "AI key not set, using built-in parser" and keeps working.
 - **Browser speech recognition stops working or the internet is weak.** The doctor can type or paste the dictation into the same box, and the rest of the flow is unchanged.
@@ -85,7 +109,7 @@ The app starts and runs the full flow with **no secret key at all**.
 
 ---
 
-## 6. Safety
+## 8. Safety
 
 A prescription is a medical document, so the product is built around the doctor's judgement.
 
@@ -97,7 +121,7 @@ A prescription is a medical document, so the product is built around the doctor'
 
 ---
 
-## 7. Launch plan
+## 9. Launch plan
 
 **First users (first 2 months)**
 
@@ -120,11 +144,12 @@ A prescription is a medical document, so the product is built around the doctor'
 
 ---
 
-## 8. What is built today
+## 10. What is built today
 
 - A working app that starts with one command: `docker compose up --build`, then open `http://localhost:3000`.
 - The full core flow: speak, structured prescription, edit and confirm, print, read aloud in Hindi, saved in history, retrieve the last visit.
-- English and Hindi dictation, a sample dictation button for testing without a microphone, and a typed fallback.
+- English, Hindi and Hinglish dictation, a sample dictation button for testing without a microphone, and a typed fallback.
+- Morning, noon and night dose icons on screen and on the printed prescription, patient history with timeline, and clinic settings.
 - No secret keys and no paid services.
 
 **Code:** github.com/aarvnd/rxvoice
