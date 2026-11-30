@@ -96,13 +96,21 @@ RxVoice is a writing aid for a qualified doctor. It is **not a medical device** 
 
 ## Screenshots
 
-| Dictation and prescription | Doctor confirmation |
+| Main screen | Prescription from English dictation |
 | --- | --- |
-| ![Prescription filled from dictation](docs/screenshots/prescription.png) | ![Confirm dialog](docs/screenshots/confirm.png) |
+| ![Main screen](docs/screenshots/main.png) | ![Prescription filled from dictation](docs/screenshots/prescription.png) |
 
-| Hindi dictation, dark mode | Printed letterhead |
+| Hinglish dictation | Doctor confirmation |
 | --- | --- |
-| ![Hindi dictation in dark mode](docs/screenshots/hindi-dark.png) | ![Print view](docs/screenshots/print.png) |
+| ![Hinglish dictation](docs/screenshots/hinglish.png) | ![Confirm dialog](docs/screenshots/confirm.png) |
+
+| Read to patient in Hindi | History |
+| --- | --- |
+| ![Hindi instructions with day icons](docs/screenshots/read-to-patient.png) | ![History](docs/screenshots/history.png) |
+
+| Printed letterhead |
+| --- |
+| ![Print view](docs/screenshots/print.png) |
 
 ## Demo video
 
