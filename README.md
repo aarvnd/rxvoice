@@ -114,4 +114,4 @@ RxVoice is a writing aid for a qualified doctor. It is **not a medical device** 
 
 ## Demo video
 
-_Link to be added._
+Watch the demo on YouTube: https://www.youtube.com/watch?v=a7yEVanaBXk
